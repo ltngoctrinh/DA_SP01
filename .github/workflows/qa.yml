@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: 22
       - run: |
-          docker build -t h2 .
+          docker build -f tests/legacy.Dockerfile -t h2 .
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: API and browser suites with independent databases

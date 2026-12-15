@@ -1,13 +1,10 @@
 services:
   - type: web
     name: h2-cua-hang-demo
+    branch: main
     runtime: docker
     plan: free
-    healthCheckPath: /api.php?r=session
+    healthCheckPath: /login
     envVars:
-      - key: APP_VERSION
-        value: "1.1"
       - key: ADMIN_PASSWORD
-        generateValue: true
-      - key: STAFF_PASSWORD
         generateValue: true

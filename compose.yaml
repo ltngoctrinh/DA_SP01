@@ -4,8 +4,12 @@ services:
     ports: ["127.0.0.1:8080:80"]
     environment:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
-      STAFF_PASSWORD: ${STAFF_PASSWORD:?Set STAFF_PASSWORD}
-      APP_VERSION: "1.1"
-    volumes: ["store:/var/lib/h2"]
+      APP_URL: http://localhost:8080
+    volumes:
+      - qpos_db:/var/lib/mysql
+      - qpos_config:/var/lib/h2-config
+      - qpos_uploads:/opt/qpos/storage/app/public
 volumes:
-  store:
+  qpos_db:
+  qpos_config:
+  qpos_uploads:
