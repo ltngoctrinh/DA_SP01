@@ -29,6 +29,10 @@ jobs:
           curl --fail --silent http://127.0.0.1:10000/h2-logo.svg | grep -Fq 'H2 store (test)'
           test "$(curl -sL -o /dev/null -w '%{url_effective}' http://127.0.0.1:10000/)" = 'http://127.0.0.1:10000/login'
           docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.users WHERE email='admin@h2store.test'" | grep -qx 1
+          test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE sku LIKE 'H2-%'")" = 20
+          test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE quantity=0")" = 2
+          test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.purchases")" = 4
+          test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products p WHERE p.quantity <> (SELECT COALESCE(SUM(i.quantity),0) FROM h2pos.purchase_items i WHERE i.product_id=p.id)")" = 0
       - name: Show startup diagnostics
         if: failure()
         run: docker logs --tail 100 qpos 2>&1 || true

@@ -10,6 +10,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends mariadb-server 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /opt/qpos
 COPY --from=frontend /app/ ./
+COPY qpos/seeders/ database/seeders/
 COPY qpos/logo.svg public/h2-logo.svg
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --prefer-dist --optimize-autoloader && rm -f public/hot && chown -R www-data:www-data storage bootstrap/cache config/system.php && sed -i 's@/var/www/html@/opt/qpos/public@g' /etc/apache2/sites-available/000-default.conf && printf '%s\n' '<Directory /opt/qpos/public>' 'Options -Indexes +FollowSymLinks' 'AllowOverride All' 'Require all granted' '</Directory>' '<LocationMatch "^/(clear-all|storage-link|test)/?$">' 'Require all denied' '</LocationMatch>' > /etc/apache2/conf-available/qpos.conf && a2enconf qpos
 RUN php artisan view:cache && php artisan view:clear && grep -q 'Đăng nhập' resources/views/frontend/authentication/login.blade.php && test -s public/build/manifest.json
