@@ -28,7 +28,7 @@ jobs:
           set -eu
           for suite in api browser; do
             docker run -d --name h2-qa -p 127.0.0.1:8080:80 -e ADMIN_PASSWORD -e STAFF_PASSWORD -e APP_VERSION h2
-            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$BASE_URL/api.php?r=session"
+            curl --retry 20 --retry-all-errors --retry-delay 1 -fsS "$BASE_URL/api.php?r=session"
             result=0
             npx playwright test "$suite.mjs" || result=$?
             mkdir -p "runs/$suite"
