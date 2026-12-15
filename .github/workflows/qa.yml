@@ -1,0 +1,45 @@
+name: Functional QA
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['1.0', '1.1']
+    env:
+      APP_VERSION: ${{ matrix.version }}
+      ADMIN_PASSWORD: QA-Admin-Only-123
+      STAFF_PASSWORD: QA-Staff-Only-123
+      BASE_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          docker build -t h2 .
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: API and browser suites with independent databases
+        run: |
+          set -eu
+          for suite in api browser; do
+            docker run -d --name h2-qa -p 127.0.0.1:8080:80 -e ADMIN_PASSWORD -e STAFF_PASSWORD -e APP_VERSION h2
+            curl --retry 20 --retry-connrefused --retry-delay 1 -fsS "$BASE_URL/api.php?r=session"
+            result=0
+            npx playwright test "$suite.mjs" || result=$?
+            mkdir -p "runs/$suite"
+            cp -r evidence playwright-report test-results "runs/$suite/" || true
+            docker logs h2-qa > "runs/$suite/server.log" 2>&1
+            docker rm -fv h2-qa
+            if [ "$result" -ne 0 ]; then touch runs/failed; fi
+          done
+          test ! -f runs/failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-v${{ matrix.version }}
+          path: runs/
