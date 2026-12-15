@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: h2-store-test-qpos
+    branch: main
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /login
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true
