@@ -18,7 +18,11 @@ dbpid=$!
 for attempt in $(seq 1 60); do mariadb-admin ping --silent >/dev/null 2>&1 && break; sleep 1; done
 mariadb -e "CREATE DATABASE IF NOT EXISTS h2pos CHARACTER SET utf8mb4; CREATE USER IF NOT EXISTS 'h2pos'@'127.0.0.1' IDENTIFIED BY '$DB_PASSWORD'; GRANT ALL ON h2pos.* TO 'h2pos'@'127.0.0.1';"
 php artisan migrate --force
-if [ "$(mariadb -Nse 'SELECT COUNT(*) FROM h2pos.users')" = 0 ]; then php artisan db:seed --force; fi
+if [ "$(mariadb -Nse 'SELECT COUNT(*) FROM h2pos.users')" = 0 ]; then
+    php artisan db:seed --force
+else
+    php artisan db:seed --class=SampleProductImageSeeder --force
+fi
 php artisan storage:link
 chown -R www-data:www-data storage bootstrap/cache
 unset ADMIN_PASSWORD

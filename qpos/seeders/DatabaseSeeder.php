@@ -12,5 +12,6 @@ class DatabaseSeeder extends Seeder
         DB::transaction(function () {
             $this->call([StartUpSeeder::class, VietnamStoreSeeder::class]);
         });
+        $this->call(SampleProductImageSeeder::class);
     }
 }

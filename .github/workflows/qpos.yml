@@ -40,6 +40,11 @@ jobs:
           test "$(curl -sL -o /dev/null -w '%{url_effective}' http://127.0.0.1:10000/)" = 'http://127.0.0.1:10000/login'
           docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.users WHERE email='admin@h2store.test'" | grep -qx 1
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE sku LIKE 'H2-%'")" = 20
+          image_paths="$(docker exec qpos mariadb -Nse "SELECT image FROM h2pos.products WHERE image = CONCAT('media/sample-products/', sku, '.webp')")"
+          test "$(printf '%s\n' "$image_paths" | wc -l)" -eq 20
+          for image_path in $image_paths; do
+            curl --fail --silent --show-error "http://127.0.0.1:10000/storage/$image_path" -o /dev/null
+          done
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE quantity=0")" = 2
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.purchases")" = 4
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products p WHERE p.quantity <> (SELECT COALESCE(SUM(i.quantity),0) FROM h2pos.purchase_items i WHERE i.product_id=p.id)")" = 0

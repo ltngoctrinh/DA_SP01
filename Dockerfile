@@ -16,5 +16,6 @@ COPY qpos/logo.svg public/h2-logo.svg
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-interaction --prefer-dist --optimize-autoloader && rm -f public/hot && chown -R www-data:www-data storage bootstrap/cache config/system.php && sed -i 's@/var/www/html@/opt/qpos/public@g' /etc/apache2/sites-available/000-default.conf && printf '%s\n' '<Directory /opt/qpos/public>' 'Options -Indexes +FollowSymLinks' 'AllowOverride All' 'Require all granted' '</Directory>' '<LocationMatch "^/(clear-all|storage-link|test)/?$">' 'Require all denied' '</LocationMatch>' > /etc/apache2/conf-available/qpos.conf && a2enconf qpos
 RUN find app config database/seeders lang routes -name '*.php' -print0 | xargs -0 -n 1 php -l >/dev/null
 RUN php artisan view:cache && php artisan view:clear && grep -q 'Đăng nhập' resources/views/frontend/authentication/login.blade.php && test -s public/build/manifest.json
+COPY qpos/product-images/ resources/sample-product-images/
 COPY qpos/start.sh /usr/local/bin/start-qpos
 CMD ["sh","/usr/local/bin/start-qpos"]
