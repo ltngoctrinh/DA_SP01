@@ -1,4 +1,4 @@
-name: Functional QA
+name: Kiểm thử chức năng
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
           docker build -f tests/legacy.Dockerfile -t h2 .
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
-      - name: API and browser suites with independent databases
+      - name: Kiểm thử API và trình duyệt trên cơ sở dữ liệu riêng
         run: |
           set -eu
           for suite in api browser; do

@@ -56,7 +56,7 @@ class VietnamStoreSeeder extends Seeder
         foreach ($items as [$code,$name,$category,$brand,$cost,$price,$qty]) {
             $item = Product::create([
                 'name'=>$name,'slug'=>Str::slug($name),'sku'=>'H2-'.$code,
-                'description'=>"Sản phẩm mẫu dùng để kiểm thử bán hàng tại H2 store (test).",
+                'description'=>"Sản phẩm mẫu dùng để kiểm thử bán hàng tại Cửa hàng H2 (dùng thử).",
                 'category_id'=>Category::firstOrCreate(['name'=>$category])->id,
                 'brand_id'=>Brand::firstOrCreate(['name'=>$brand])->id,
                 'unit_id'=>($category==='Phần mềm'?$license:$unit)->id,

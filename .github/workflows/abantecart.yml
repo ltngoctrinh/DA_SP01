@@ -1,4 +1,4 @@
-name: AbanteCart build and storefront checks
+name: Đóng gói AbanteCart và kiểm tra cửa hàng
 on:
   push:
     branches: [main, 'qa/abantecart']
@@ -15,7 +15,7 @@ jobs:
         with:
           ref: qa/abantecart
       - run: docker build -t h2-shop ./qa-shop
-      - name: Start demo and check storefront
+      - name: Khởi động bản dùng thử và kiểm tra cửa hàng
         run: |
           set -eu
           ADMIN_PASSWORD=$(openssl rand -hex 18)

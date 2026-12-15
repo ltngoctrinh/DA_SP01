@@ -3,7 +3,7 @@ services:
     build: .
     ports: ["127.0.0.1:8080:80"]
     environment:
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Hãy đặt biến ADMIN_PASSWORD}
       APP_URL: http://localhost:8080
     volumes:
       - qpos_db:/var/lib/mysql

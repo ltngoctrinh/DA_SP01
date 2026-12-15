@@ -1,4 +1,4 @@
-name: QPOS storefront
+name: Kiểm tra cửa hàng QPOS
 on:
   workflow_dispatch:
   push:
@@ -16,23 +16,33 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Build Vietnamese QPOS
+      - name: Đóng gói QPOS tiếng Việt
         run: docker build -t h2-qpos .
-      - name: Verify the Render startup path
+      - name: Kiểm tra cách khởi động trên Render
         run: |
           set -eu
           export ADMIN_PASSWORD="$(openssl rand -hex 24)"
           docker run -d --name qpos -e ADMIN_PASSWORD -e PORT=10000 -e APP_URL=http://127.0.0.1:10000 -p 127.0.0.1:10000:10000 h2-qpos
           curl --retry 40 --retry-all-errors --retry-delay 3 --max-time 10 --fail --silent --show-error http://127.0.0.1:10000/login -o login.html
-          grep -Fq 'H2 store (test)' login.html
+          grep -Fq 'Cửa hàng H2 (dùng thử)' login.html
           grep -Fq 'Đăng nhập' login.html
-          curl --fail --silent http://127.0.0.1:10000/h2-logo.svg | grep -Fq 'H2 store (test)'
+          grep -Fq 'lang="vi"' login.html
+          curl --fail --silent http://127.0.0.1:10000/h2-logo.svg | grep -Fq 'Cửa hàng H2 (dùng thử)'
+          docker exec -i qpos php <<'PHP'
+          <?php
+          require 'vendor/autoload.php';
+          $app = require 'bootstrap/app.php';
+          $app->make(\Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+          if (__('validation.email') !== 'Vui lòng nhập địa chỉ email hợp lệ.') {
+              throw new RuntimeException('Không tải được bản dịch xác thực tiếng Việt.');
+          }
+          PHP
           test "$(curl -sL -o /dev/null -w '%{url_effective}' http://127.0.0.1:10000/)" = 'http://127.0.0.1:10000/login'
           docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.users WHERE email='admin@h2store.test'" | grep -qx 1
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE sku LIKE 'H2-%'")" = 20
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products WHERE quantity=0")" = 2
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.purchases")" = 4
           test "$(docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.products p WHERE p.quantity <> (SELECT COALESCE(SUM(i.quantity),0) FROM h2pos.purchase_items i WHERE i.product_id=p.id)")" = 0
-      - name: Show startup diagnostics
+      - name: Hiện nhật ký khởi động
         if: failure()
         run: docker logs --tail 100 qpos 2>&1 || true

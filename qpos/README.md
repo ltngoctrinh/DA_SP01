@@ -1,5 +1,5 @@
-# H2 store (test)
+# Cửa hàng H2 (dùng thử)
 
-Bản Việt hóa QPOS của Qtec Solution, theo giấy phép MIT được tác giả công bố trong README và composer.json. Docker clone https://github.com/qtecsolution/qpos.git tại e2830f0e0d3fe5ff9a3813f3fa6e6a9354971044, áp dụng lớp Việt hóa rồi build React bằng Vite và cài Laravel từ composer.lock.
+Bản Việt hóa QPOS của Qtec Solution, theo giấy phép MIT được tác giả công bố trong README và composer.json. Docker lấy [mã nguồn QPOS](https://github.com/qtecsolution/qpos/tree/e2830f0e0d3fe5ff9a3813f3fa6e6a9354971044), áp dụng bản dịch trong `qpos/vi.json` và `qpos/lang/vi`, rồi đóng gói React bằng Vite và cài Laravel từ `composer.lock`.
 
-Trang chính /login. Tài khoản quản trị thử là admin@h2store.test. Mật khẩu lấy từ ADMIN_PASSWORD trong Render. Tiền mặc định VND cho dữ liệu mẫu mới. MariaDB trong container là dữ liệu thử, có thể mất khi Render thay container. Bộ Functional QA cũ vẫn dùng tests/legacy.Dockerfile để tái lập demo trước.
+Mở trang `/login` và đăng nhập bằng tài khoản quản trị dùng thử `admin@h2store.test`. Đặt mật khẩu qua biến môi trường `ADMIN_PASSWORD`. Dữ liệu mẫu mới dùng đồng Việt Nam (VND). Dữ liệu MariaDB trong vùng chứa trên Render có thể mất khi vùng chứa được thay thế. Bộ kiểm thử chức năng của cửa hàng cũ dùng `tests/legacy.Dockerfile`.

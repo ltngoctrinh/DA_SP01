@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd /opt/qpos
-: "${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}"
-export APP_NAME='H2 store (test)' WEBSITE_NAME='H2 store (test)' APP_ENV=production APP_DEBUG=false DEBUGBAR_ENABLED=false
+: "${ADMIN_PASSWORD:?Cần đặt biến ADMIN_PASSWORD}"
+export APP_NAME='Cửa hàng H2 (dùng thử)' WEBSITE_NAME='Cửa hàng H2 (dùng thử)' APP_ENV=production APP_DEBUG=false DEBUGBAR_ENABLED=false
 export APP_URL="${RENDER_EXTERNAL_URL:-${APP_URL:-http://localhost:8080}}"
 export DB_CONNECTION=mysql DB_HOST=127.0.0.1 DB_PORT=3306 DB_DATABASE=h2pos DB_USERNAME=h2pos LOG_CHANNEL=stderr
 install -d -m 700 /var/lib/h2-config
@@ -22,9 +22,9 @@ if [ "$(mariadb -Nse 'SELECT COUNT(*) FROM h2pos.users')" = 0 ]; then php artisa
 php artisan storage:link
 chown -R www-data:www-data storage bootstrap/cache
 unset ADMIN_PASSWORD
-# Render supplies its HTTP listener through PORT. Docker Compose maps port 80.
+# Render đặt cổng HTTP qua biến PORT. Docker Compose dùng cổng 80.
 port=${PORT:-80}
-case "$port" in ''|*[!0-9]*) echo 'Invalid HTTP port' >&2; exit 1;; esac
+case "$port" in ''|*[!0-9]*) echo 'Cổng HTTP không hợp lệ' >&2; exit 1;; esac
 [ "$port" -ge 1 ] && [ "$port" -le 65535 ] || exit 1
 sed -i "s/^Listen [0-9][0-9]*$/Listen $port/" /etc/apache2/ports.conf
 sed -i "s/<VirtualHost \\*:[0-9][0-9]*>/<VirtualHost *:$port>/" /etc/apache2/sites-available/000-default.conf
