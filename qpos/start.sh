@@ -22,6 +22,13 @@ if [ "$(mariadb -Nse 'SELECT COUNT(*) FROM h2pos.users')" = 0 ]; then php artisa
 php artisan storage:link
 chown -R www-data:www-data storage bootstrap/cache
 unset ADMIN_PASSWORD
+# Render supplies its HTTP listener through PORT. Docker Compose maps port 80.
+port=${PORT:-80}
+case "$port" in ''|*[!0-9]*) echo 'Invalid HTTP port' >&2; exit 1;; esac
+[ "$port" -ge 1 ] && [ "$port" -le 65535 ] || exit 1
+sed -i "s/^Listen [0-9][0-9]*$/Listen $port/" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \\*:[0-9][0-9]*>/<VirtualHost *:$port>/" /etc/apache2/sites-available/000-default.conf
+apache2ctl configtest
 apache2-foreground &
 webpid=$!
 trap 'kill -TERM "$webpid" "$dbpid" 2>/dev/null || true' TERM INT

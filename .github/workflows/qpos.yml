@@ -1,0 +1,34 @@
+name: QPOS storefront
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - qpos/**
+      - render.yaml
+      - .github/workflows/qpos.yml
+permissions:
+  contents: read
+jobs:
+  storefront:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Vietnamese QPOS
+        run: docker build -t h2-qpos .
+      - name: Verify the Render startup path
+        run: |
+          set -eu
+          export ADMIN_PASSWORD="$(openssl rand -hex 24)"
+          docker run -d --name qpos -e ADMIN_PASSWORD -e PORT=10000 -e APP_URL=http://127.0.0.1:10000 -p 127.0.0.1:10000:10000 h2-qpos
+          curl --retry 40 --retry-all-errors --retry-delay 3 --max-time 10 --fail --silent --show-error http://127.0.0.1:10000/login -o login.html
+          grep -Fq 'H2 store (test)' login.html
+          grep -Fq 'Đăng nhập' login.html
+          curl --fail --silent http://127.0.0.1:10000/h2-logo.svg | grep -Fq 'H2 store (test)'
+          test "$(curl -sL -o /dev/null -w '%{url_effective}' http://127.0.0.1:10000/)" = 'http://127.0.0.1:10000/login'
+          docker exec qpos mariadb -Nse "SELECT COUNT(*) FROM h2pos.users WHERE email='admin@h2store.test'" | grep -qx 1
+      - name: Show startup diagnostics
+        if: failure()
+        run: docker logs --tail 100 qpos 2>&1 || true
