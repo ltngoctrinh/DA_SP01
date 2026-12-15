@@ -1,0 +1,39 @@
+name: AbanteCart build and storefront checks
+on:
+  push:
+    branches: [main, 'qa/abantecart']
+    paths: ['.github/workflows/abantecart.yml', 'qa-shop/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: qa/abantecart
+      - run: docker build -t h2-shop ./qa-shop
+      - name: Start demo and check storefront
+        run: |
+          set -eu
+          ADMIN_PASSWORD=$(openssl rand -hex 18)
+          export ADMIN_PASSWORD
+          docker run -d --name shop -e ADMIN_PASSWORD -p 127.0.0.1:8081:80 h2-shop
+          curl -fLsS --retry 30 --retry-all-errors --retry-delay 3 http://localhost:8081/ -o storefront.html
+          grep -q '/h2.css' storefront.html
+          curl -fsS http://localhost:8081/h2.css | grep -q 'h2-ink'
+          curl -fLsS 'http://localhost:8081/index.php?rt=account/login' -o login.html
+          grep -qi 'password' login.html
+          docker exec shop mariadb -Nse 'SELECT COUNT(*) FROM h2shop.ac_products' | grep -Eq '^[1-9][0-9]*$'
+      - if: always()
+        run: docker logs shop > build-runtime.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storefront-checks
+          path: |
+            storefront.html
+            login.html
+            build-runtime.log
