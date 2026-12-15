@@ -1,0 +1,109 @@
+{
+  "info": {
+    "name": "H2 Store – kiểm tra nhanh",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Phiên và phiên bản",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api.php?r=session"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Dữ liệu phản hồi',()=>{pm.expect(pm.response.json().version).to.be.oneOf(['1.0','1.1']); pm.environment.set('csrf',pm.response.json().csrf);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh mục",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api.php?r=categories"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Dữ liệu phản hồi',()=>{pm.expect(pm.response.json().length).to.be.at.least(3);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Danh sách sản phẩm",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api.php?r=products"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Dữ liệu phản hồi',()=>{pm.expect(pm.response.json()).to.be.an('array');});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tìm kiếm",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api.php?r=products&q=24"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Dữ liệu phản hồi',()=>{pm.expect(pm.response.json().every(p=>p.name.includes('24'))).to.equal(true);});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Không có kết quả",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api.php?r=products&q=no-match-456789"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Dữ liệu phản hồi',()=>{pm.expect(pm.response.json()).to.have.lengthOf(0);});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
