@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: h2-abantecart-qa
+    branch: qa/abantecart
+    runtime: docker
+    plan: free
+    dockerfilePath: ./qa-shop/Dockerfile
+    dockerContext: ./qa-shop
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PASSWORD
+        generateValue: true

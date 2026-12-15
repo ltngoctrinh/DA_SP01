@@ -1,0 +1,11 @@
+:root{--h2-ink:#122b3d;--h2-blue:#00576a;--h2-accent:#ffe29a;--bs-primary:#00576a;--bs-body-font-family:"Segoe UI",Arial,sans-serif}
+body{color:var(--h2-ink);background-color:#f6f8f8;font-family:var(--bs-body-font-family)}
+header,.header{border-bottom:4px solid var(--h2-blue)}
+h1,h2,h3{color:var(--h2-ink);font-weight:700;letter-spacing:-.025em}
+.btn-primary,.btn-success{--bs-btn-bg:var(--h2-blue);--bs-btn-border-color:var(--h2-blue);--bs-btn-hover-bg:#003f4e;--bs-btn-active-bg:#003440;background-color:var(--h2-blue);color:white}
+.btn,.form-control,.form-select{border-radius:.45rem}
+:focus-visible{outline:3px solid #a44a00!important;outline-offset:3px}
+.card{border-color:#ccd9d9;border-radius:.8rem}
+footer{border-top:5px solid var(--h2-blue)}
+.breadcrumb{background:#e8f1f0;padding:.65rem 1rem;border-radius:.4rem}
+@media(max-width:600px){.form-control,.form-select{font-size:1rem}.btn{min-height:44px}h1{overflow-wrap:anywhere}}
